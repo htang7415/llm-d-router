@@ -1,13 +1,13 @@
 # llm-d contribution status
 
-Observed December 7, 2026 UTC. This is a dated contribution snapshot.
+Observed December 7, 2026 UTC. PR #1662 was refreshed at 17:47 UTC; other entries retain the earlier snapshot observations.
 
 | Contribution | Head | Verified status |
 | --- | --- | --- |
 | [Router #3965](https://github.com/llm-d/llm-d-router/pull/3965) | `023f9c52381cd12e54d82cfc5e998a5272861f2a` | Open; 44 successful check runs, 13 skipped, License status successful; maintainer review pending. |
 | [Router #5027](https://github.com/llm-d/llm-d-router/pull/5027) | `b5f31bf2575be696b082a9ceadfe158cc361e2b0` | Open; 42 successful check runs, 11 skipped, License status successful; maintainer review pending. |
 | [Autoscaling Draft #1641](https://github.com/llm-d/llm-d-autoscaling/pull/1641) | `7f390ed097dc23fd800a4da2a1659a2e7c6f35fd` | DCO and signature checks passed; benchmark workflows require maintainer approval. |
-| [Autoscaling Draft #1662](https://github.com/llm-d/llm-d-autoscaling/pull/1662) | `65928947f4eb71f5ab31001acbd05f6d04a442ac` | DCO and signature checks passed; benchmark workflows require maintainer approval. |
+| [Autoscaling Draft #1662](https://github.com/llm-d/llm-d-autoscaling/pull/1662) | `0e6c8a6d6520fc7729286d2b0c33187b9bcbb15c` | DCO and signature checks passed; benchmark workflows require maintainer approval. |
 
 All four heads have GitHub-verified signatures and merge cleanly against the
 observed upstream bases: Router `d5d37fdec46fa91912220f2bdd772ba1ff9c6045` and
@@ -82,12 +82,30 @@ startup in the sustained-overload cell, engine-running recorded 670 deadline
 failures per 15,240 offers versus 697 for KV, with 3,009.375 versus 2,863.125 mean
 simulated replica-seconds. The relative increase over KV is 5.108%.
 
+The max_num_seqs follow-up audits the complete 1,957-trial archive and adds
+762 unique simulations while reusing 384 trials. The matched 32/64/128-slot
+comparison has 666 calibration and 480 held-out trials with eight paired
+seeds. Capacity and scaling targets are distinct; actual reported KV geometry
+remains 736,736 tokens per replica. At 120-second startup, shared-prefix
+running-minus-KV SLO gaps are 18.02, 52.63 and 25.40 percentage points at
+32, 64 and 128 slots. KV retains the cold-memory lead. At 128 slots all
+three overload signals have zero failures per 15,240 offers and 71.92%
+attainment; KV uses 2,902.5 mean sampled replica-seconds versus 2,968.125
+for either count signal. The supplemental calibrated count-signal ordering
+change at 32 slots is inconclusive. Independent raw-data, paired-interval and
+published-source review found no unresolved blocking findings. The signed
+results commit changes only six benchmark evidence and reproduction files and
+merges cleanly with Autoscaling main `6134a9d124208777ea32a65d986d47e1e8efd620`.
+The PR remains Draft; DCO and signature checks passed, while benchmark CI
+requires maintainer approval. The [maintainer response](https://github.com/llm-d/llm-d-autoscaling/pull/1662#issuecomment-7490913357) links the
+[capacity matrix and reproduction](https://github.com/htang7415/llm-d-autoscaling/blob/0e6c8a6d6520fc7729286d2b0c33187b9bcbb15c/benchmark/protocol/verdicts/optimized-baseline/single-pool-capacity.md).
+
 Official live simulator Step 2, pinned BLIS Step 3 and GPU Step 5 remain pending.
 The required pinned BLIS revision remains unavailable for validation. GPU work needs the effective engine
 limits and run plan reviewed before scheduling. No GPU or production validation
 is claimed. Autoscaling #1629/#1637 and llm-d/llm-d#3114 are merged;
 llm-d/llm-d#3111 remains open. The
-[benchmark packet](https://github.com/htang7415/llm-d-autoscaling/blob/65928947f4eb71f5ab31001acbd05f6d04a442ac/benchmark/protocol/verdicts/optimized-baseline/single-pool-signals.md)
+[benchmark packet](https://github.com/htang7415/llm-d-autoscaling/blob/0e6c8a6d6520fc7729286d2b0c33187b9bcbb15c/benchmark/protocol/verdicts/optimized-baseline/single-pool-signals.md)
 contains frozen inputs and protocol limitations. Private evidence remains local.
 
 ## Next increments
