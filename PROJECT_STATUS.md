@@ -1,29 +1,106 @@
 # llm-d contribution status
 
-December 6 mission, refreshed December 7, 2026 UTC.
+Observed December 7, 2026 UTC. This is a dated contribution snapshot.
 
-| Repository | Upstream main | Fork main |
+| Contribution | Head | Verified status |
 | --- | --- | --- |
-| llm-d-router | `f87e896454acca385dae400aed7042803238f414` | `732c959b0090fbc0188a136d93f53a85e5236987` |
-| llm-d-autoscaling | `67a6fde895aedf66131868eec779b800e4b92773` | `b3313cd5cdf7a4a526a6e682254387102cb4dbdc` |
+| [Router #3965](https://github.com/llm-d/llm-d-router/pull/3965) | `023f9c52381cd12e54d82cfc5e998a5272861f2a` | Open; 44 successful check runs, 13 skipped, License status successful; maintainer review pending. |
+| [Router #5027](https://github.com/llm-d/llm-d-router/pull/5027) | `b5f31bf2575be696b082a9ceadfe158cc361e2b0` | Open; 42 successful check runs, 11 skipped, License status successful; maintainer review pending. |
+| [Autoscaling Draft #1641](https://github.com/llm-d/llm-d-autoscaling/pull/1641) | `7f390ed097dc23fd800a4da2a1659a2e7c6f35fd` | DCO and signature checks passed; benchmark workflows require maintainer approval. |
+| [Autoscaling Draft #1662](https://github.com/llm-d/llm-d-autoscaling/pull/1662) | `65928947f4eb71f5ab31001acbd05f6d04a442ac` | DCO and signature checks passed; benchmark workflows require maintainer approval. |
 
-## Active contributions
+All four heads have GitHub-verified signatures and merge cleanly against the
+observed upstream bases: Router `d5d37fdec46fa91912220f2bdd772ba1ff9c6045` and
+Autoscaling `67a6fde895aedf66131868eec779b800e4b92773`. No submitted review or
+inline finding was present in the audit. An `action_required` workflow with zero
+jobs is not a successful validation run. 
+The [#3110 progress update](https://github.com/llm-d/llm-d-router/issues/3110#issuecomment-7487216186)
+links #5027 and its observational scope. The
+[#1595 progress update](https://github.com/llm-d/llm-d-autoscaling/issues/1595#issuecomment-7487217736)
+links Draft #1662 and identifies the remaining official evaluation requirements.
 
-- **Router capacity ledger.** Submitted PR #5027 at `b5f31bf2575be696b082a9ceadfe158cc361e2b0`, open and mergeable. Both commits have GitHub-verified signatures and DCO passed. Independent review resolved the best_of fanout exclusion and found no remaining material findings. Full presubmit, producer/P2P race suites, focused EPP hermetic integration, and two-replica network exchange passed locally on this head. GitHub lint, test and E2E checks are running. The network trace observed 7, 3, then 0 slots through dispatch and teardown. Enabled and disabled benchmark modes both measured 664 B and 15 allocations per operation. This opt-in observation reuses the in-flight lifecycle and replica sync; it has no admission consumer. Memory, Step, slot capacity, and admission remain follow-up increments. Dispatch accounting #4462 is merged; KV growth #4464 and bounded draining #4833 remain separate overlaps. [#5027](https://github.com/llm-d/llm-d-router/pull/5027) [#3110](https://github.com/llm-d/llm-d-router/issues/3110)
-- **Single-pool autoscaling.** Draft PR #1662 at `65928947f4eb71f5ab31001acbd05f6d04a442ac` is submitted and mergeable. The signature is verified and DCO passed. The benchmark compares KV-only, engine-running-only and router-in-flight-only policies under a common topology. Independent audit regenerated the results for 1,957 substitute trials, including 1,584 held-out evaluations. At 120-second startup under sustained overload, engine-running saw 670 deadline failures per 15,240 offers against 697 for KV. The 4.860% symmetric cost gap uses the larger replica-time total as its denominator. The KV-relative cost increase is 5.108%. Independent continuation verification matched six rendered plans and nine replay digests; fresh reruns passed 22 harness tests, nine PromQL fixtures and five shell syntax checks. Benchmark CI requires maintainer approval. Official BLIS and live GPU validation are pending. [#1662](https://github.com/llm-d/llm-d-autoscaling/pull/1662)
-- **Multi-role overflow guard.** Open and mergeable at `023f9c52381cd12e54d82cfc5e998a5272861f2a`. All required GitHub checks passed on this head, with 42 successful and 12 skipped in the PR rollup. Both commits have DCO and verified signatures. Maintainer review is pending. [#3965](https://github.com/llm-d/llm-d-router/pull/3965)
-- **Coordinator slot-guard benchmark.** Separate open and mergeable draft at `7f390ed097dc23fd800a4da2a1659a2e7c6f35fd`. DCO and signature checks passed. The separate benchmark CI workflow requires approval. [#1641](https://github.com/llm-d/llm-d-autoscaling/pull/1641)
+## Capacity Ledger
 
-## Completed
+#5027 records supported requested sequence fanout through teardown and exposes
+it separately from the timestamped engine-running sample. It changes no routing
+or admission decisions. Its recorded signed-head presubmit, producer/P2P race,
+focused EPP integration, network exchange and allocation evidence are historical
+local results; the status refresh did not rerun them.
 
-- **Opt-in zero-score exploration.** Merged from `f7899838312553acf259bce85b1eeca32cc9bcae` as `e29448089e3dd44de8c569fbbf9f95a15795bd31` and released in router v1.1.0. [#3972](https://github.com/llm-d/llm-d-router/pull/3972)
+Stage 2 is a separate local research patch based on current upstream. It reuses
+scalar samples and takes explicit generation, engine/rank, booking coverage and
+resolved-capacity provenance. Its value-only result must remain with that input
+envelope. It adds no production caller, booking lifecycle, polling endpoint,
+configuration flag, routing change or admission consumer.
 
-## Reproduction
+The effective vLLM configured running-sequence ceiling is `max_num_active_seqs`
+when set, otherwise `max_num_seqs`, per scheduler/rank. Stock vLLM at source pin
+`3db01e548699eb6c81d808ad7f9fed6809bdb0a3` exports no scheduler-capacity metric
+through its regular logger. The development-only server-info endpoint is not a
+suitable required production source. A deployment-owned resolved configuration
+record needs actual overrides and generation/rank proof; otherwise capacity is
+unknown. A configured ceiling does not establish currently available capacity.
 
-The [single-pool benchmark packet](https://github.com/llm-d/llm-d-autoscaling/blob/65928947f4eb71f5ab31001acbd05f6d04a442ac/benchmark/protocol/verdicts/optimized-baseline/single-pool-signals.md) contains frozen configurations, commands, compact substitute results and protocol limitations. The full research archive and private execution evidence remain local.
+Booked demand can include queued work. Running scrapes omit paused streaming
+input sessions that retain scheduler admission capacity. Scrape lag, bypass,
+cancellation lag, separately completed choices and delayed peer state prevent
+exact overlap attribution. Used remains unknown; neither the positive-addition
+watermark formula nor `max(Booked, Scraped)` is a validated admission bound.
 
-## Next work
+The exact research diff has a verified detached SSH signature and independent
+review with no unresolved material findings. Focused tests compiled from the
+actual helper and test files passed with race detection in the Linux arm64
+builder and native Go 1.27.4 environment, including HTTP metrics extraction.
+Three source mutations failed their intended assertions. Seven event-driven
+synthetic traces cover 33 checkpoints. At the 13 post-receipt checkpoints,
+watermark MAE was 28/13 slots and max MAE was 24/13; both error ranges were -6
+through +4 slots. These are counterexamples, not production accuracy estimates.
+The native Apple M4 helper benchmark measured 36.65-40.45 ns/op with zero
+allocations; polling, publication and request lifecycle costs are excluded.
 
-- Review router #5027 CI and maintainer feedback. Align later Memory and Step increments with the existing upstream accounting; establish a compatible slot-capacity source and admission contract before adding a decision consumer.
-- Validate the single-pool benchmark under the official simulator protocol and on a matched live deployment when the required simulator and GPU environment are available.
-- Revisit the router's SGLang prefill bootstrap follow-up when the room-only engine contract ships. The router wire tests already verify that port and room can be encoded without a host. [Router #4831](https://github.com/llm-d/llm-d-router/issues/4831) [SGLang #55704](https://github.com/sgl-project/sglang/pull/55704)
+Formatting, module tidiness, ordinary lint, security lint, image-tag policy,
+boilerplate, telemetry and review-playbook checks passed. Full
+presubmit did not complete: the repository-wide vulnerability scan was stopped
+after prolonged execution without a result. No vulnerability-scan pass or
+finding is inferred. The full producer-package race attempt was also interrupted
+during linking; the passing race results are focused file-list tests. No code
+commit, feature-branch push or follow-up PR was created. The signed diff remains
+a local research artifact pending full validation and production-contract work.
+
+The patch stays local pending a maintainer-approved capacity-source, identity,
+coverage and observation contract. Production integration would consume #5027's
+booking contract after it lands. Dispatch accounting #4462, projected KV work
+#4464 and bounded burst policy #4833 remain separate scopes.
+
+## Autoscaling
+
+#1662 compares KV-only, engine-running-only and router-in-flight-only policies
+on one colocated pool without Coordinator or P/D. #1641 is a separate Coordinator
+slot-guard experiment. The retained 1,957-trial public-substitute research,
+including 1,584 held-out evaluations, is simulation evidence. At 120-second
+startup in the sustained-overload cell, engine-running recorded 670 deadline
+failures per 15,240 offers versus 697 for KV, with 3,009.375 versus 2,863.125 mean
+simulated replica-seconds. The relative increase over KV is 5.108%.
+
+Official live simulator Step 2, pinned BLIS Step 3 and GPU Step 5 remain pending.
+The required pinned BLIS revision remains unavailable for validation. GPU work needs the effective engine
+limits and run plan reviewed before scheduling. No GPU or production validation
+is claimed. Autoscaling #1629/#1637 and llm-d/llm-d#3114 are merged;
+llm-d/llm-d#3111 remains open. The
+[benchmark packet](https://github.com/htang7415/llm-d-autoscaling/blob/65928947f4eb71f5ab31001acbd05f6d04a442ac/benchmark/protocol/verdicts/optimized-baseline/single-pool-signals.md)
+contains frozen inputs and protocol limitations. Private evidence remains local.
+
+## Next increments
+
+- Establish the engine-capacity source and generation/rank coverage contract
+  before production Slot integration or any admission consumer.
+- Memory: validate a supported cache geometry and denominator, keeping logical
+  demand distinct from physical allocation and coordinating with #4464.
+- Step: identify per-iteration scheduled-token telemetry and its effective
+  budget; running counts and a batching maximum do not establish occupancy.
+- Complete official Autoscaling evaluation when the simulator and an approved
+  GPU venue are available; respond to actionable maintainer findings.
+
+Both repositories' private workflows contain the mandatory PR Submission Style
+Gate. Upstream policies and templates are unchanged. No merge or GPU run was
+performed.
